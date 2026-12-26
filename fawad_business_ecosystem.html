@@ -1,0 +1,271 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+
+.eco-wrapper { padding: 1.5rem 0; }
+
+.eco-header { margin-bottom: 1.5rem; }
+.eco-header p { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; }
+
+.pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 1.25rem; }
+
+.pillar-card {
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  background: var(--color-background-primary);
+  position: relative;
+}
+.pillar-card:hover { border-color: var(--color-border-secondary); background: var(--color-background-secondary); }
+.pillar-card.active { border-color: var(--color-border-primary); background: var(--color-background-secondary); }
+.pillar-card .dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  display: inline-block; margin-right: 8px; flex-shrink: 0;
+  vertical-align: middle;
+}
+.pillar-card .p-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); display: flex; align-items: center; margin-bottom: 6px; }
+.pillar-card .p-tagline { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+.pillar-card .p-tag {
+  display: inline-block; margin-top: 8px; font-size: 11px; padding: 2px 8px;
+  border-radius: 99px; font-weight: 500; border: 0.5px solid;
+}
+
+.detail-panel {
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 20px 22px;
+  background: var(--color-background-primary);
+  display: none;
+  margin-bottom: 1.25rem;
+}
+.detail-panel.visible { display: block; }
+.detail-panel .d-label { font-size: 11px; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.detail-panel .d-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 8px; }
+.detail-panel .d-desc { font-size: 13px; color: var(--color-text-secondary); line-height: 1.7; margin-bottom: 16px; }
+
+.ventures-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.venture-item {
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md);
+  padding: 12px 14px;
+  background: var(--color-background-secondary);
+}
+.venture-item .v-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 3px; display: flex; align-items: center; gap: 6px; }
+.venture-item .v-desc { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+.venture-item .v-phase { font-size: 11px; margin-top: 6px; padding: 2px 8px; border-radius: 99px; display: inline-block; font-weight: 500; border: 0.5px solid; }
+
+.moat-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.moat-pill {
+  font-size: 12px; padding: 4px 12px; border-radius: 99px;
+  border: 0.5px solid var(--color-border-secondary);
+  color: var(--color-text-secondary);
+  background: var(--color-background-secondary);
+}
+
+.action-btn {
+  font-size: 13px; padding: 8px 16px; border-radius: var(--border-radius-md);
+  border: 0.5px solid var(--color-border-secondary);
+  background: transparent; color: var(--color-text-primary);
+  cursor: pointer; transition: background 0.15s;
+}
+.action-btn:hover { background: var(--color-background-secondary); }
+
+.synergy-section {
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 16px 20px;
+  background: var(--color-background-primary);
+}
+.synergy-section h3 { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 10px; }
+.synergy-list { display: flex; flex-direction: column; gap: 8px; }
+.synergy-item {
+  display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--color-text-secondary); line-height: 1.5;
+}
+.synergy-icon { flex-shrink: 0; margin-top: 1px; font-size: 14px; }
+.phase-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--color-text-secondary); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+</style>
+
+<div class="eco-wrapper">
+  <h2 class="sr-only">Fawadullah's personal business ecosystem — tap a pillar to explore ventures</h2>
+
+  <div class="eco-header">
+    <p>Tap any pillar to explore the ventures, moats, and entry strategies within it.</p>
+  </div>
+
+  <div class="phase-legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#3B8BD4"></div> Seed (0–12 mo)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div> Build (1–2 yr)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div> Scale (2–4 yr)</div>
+  </div>
+
+  <div class="pillars" id="pillars"></div>
+  <div class="detail-panel" id="detail-panel"></div>
+
+  <div class="synergy-section">
+    <h3><i class="ti ti-arrows-transfer-up" aria-hidden="true" style="font-size:15px;vertical-align:-2px;margin-right:6px"></i>Cross-pillar synergies</h3>
+    <div class="synergy-list">
+      <div class="synergy-item"><span class="synergy-icon">↗</span><span><strong style="color:var(--color-text-primary);font-weight:500">AI × Space</strong> — build AI tools for satellite data analysis or space mission simulation; this niche has almost no competition and strong institutional demand.</span></div>
+      <div class="synergy-item"><span class="synergy-icon">↗</span><span><strong style="color:var(--color-text-primary);font-weight:500">Philosophy × EdTech</strong> — your first-principles thinking style is a product. A course or community around "thinking like a builder" attracts the same ambitious students you were.</span></div>
+      <div class="synergy-item"><span class="synergy-icon">↗</span><span><strong style="color:var(--color-text-primary);font-weight:500">Football × AI</strong> — sports analytics tools, AI-powered coaching assistants, or scouting dashboards are underserved in Pakistan/South Asia and globally rising.</span></div>
+      <div class="synergy-item"><span class="synergy-icon">↗</span><span><strong style="color:var(--color-text-primary);font-weight:500">Pre-Med background × AI</strong> — your medical knowledge is a hidden moat. Health AI, diagnostic tools, or medical education products are high-trust, high-margin markets few pure CS grads can enter.</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const pillars = [
+  {
+    id: "ai",
+    color: "#534AB7",
+    bg: "#EEEDFE",
+    label: "AI & Technology",
+    tagline: "Build the tools that build the future",
+    phase: "seed",
+    phaseColor: "#3B8BD4",
+    phaseBg: "#E6F1FB",
+    phaseBorder: "#B5D4F4",
+    moats: ["Deep technical knowledge", "AI/ML research exposure", "Early-mover in Pakistan tech"],
+    desc: "Your core domain and the fastest path to income and impact. As an AI student already building agents and interfaces, you have a head start most entrepreneurs don't. The goal is to ship real products while you study — not after.",
+    ventures: [
+      { name: "AI Agent Studio", desc: "Productise your JARVIS and admin agent work — sell no-code AI agent templates to businesses.", phase: "Seed", phaseColor: "#3B8BD4", phaseBg: "#E6F1FB", phaseBorder: "#B5D4F4" },
+      { name: "School Tech Suite", desc: "Turn your Eden/Vision school websites into a full SaaS for small schools in Pakistan.", phase: "Build", phaseColor: "#1D9E75", phaseBg: "#E1F5EE", phaseBorder: "#9FE1CB" },
+      { name: "AI Tutoring Platform", desc: "AI-powered personalised tutoring for Pakistani students, starting with your own ACT AI peers.", phase: "Build", phaseColor: "#1D9E75", phaseBg: "#E1F5EE", phaseBorder: "#9FE1CB" },
+      { name: "Freelance AI Consulting", desc: "Charge companies to build or audit AI systems. Fastest path to cash flow while building credibility.", phase: "Seed", phaseColor: "#3B8BD4", phaseBg: "#E6F1FB", phaseBorder: "#B5D4F4" },
+    ]
+  },
+  {
+    id: "space",
+    color: "#0F6E56",
+    bg: "#E1F5EE",
+    label: "Space & Science",
+    tagline: "Where curiosity meets frontier markets",
+    phase: "build",
+    phaseColor: "#1D9E75",
+    phaseBg: "#E1F5EE",
+    phaseBorder: "#9FE1CB",
+    moats: ["Rare interdisciplinary mix", "Genuine passion = depth", "Niche with institutional clients"],
+    desc: "Space is entering its commercial era. Your passion for astronomy and cosmology, combined with AI skills, positions you uniquely in a field that very few builders from South Asia are exploring. You don't need to build rockets — the data and education layers are wide open.",
+    ventures: [
+      { name: "Space Data AI Tools", desc: "Build ML tools to process satellite imagery or astronomical data for researchers and agencies.", phase: "Build", phaseColor: "#1D9E75", phaseBg: "#E1F5EE", phaseBorder: "#9FE1CB" },
+      { name: "Cosmos Education App", desc: "Gamified space learning platform for school students — huge unmet demand in Pakistan and the MENA region.", phase: "Seed", phaseColor: "#3B8BD4", phaseBg: "#E6F1FB", phaseBorder: "#B5D4F4" },
+      { name: "Science Content Brand", desc: "YouTube/newsletter/podcast translating hard science into Urdu and English for South Asian audiences.", phase: "Seed", phaseColor: "#3B8BD4", phaseBg: "#E6F1FB", phaseBorder: "#B5D4F4" },
+      { name: "Research Collab Network", desc: "Connect Pakistani students with international astronomy/AI research labs via a lightweight platform.", phase: "Build", phaseColor: "#1D9E75", phaseBg: "#E1F5EE", phaseBorder: "#9FE1CB" },
+    ]
+  },
+  {
+    id: "health",
+    color: "#993C1D",
+    bg: "#FAECE7",
+    label: "Health & Med-AI",
+    tagline: "Your hidden moat — use it",
+    phase: "build",
+    phaseColor: "#1D9E75",
+    phaseBg: "#E1F5EE",
+    phaseBorder: "#9FE1CB",
+    moats: ["Pre-med clinical intuition", "AI technical skills", "High-trust = high-margin"],
+    desc: "Very few people in the world have both clinical pre-med training and strong AI development skills. This is your most defensible competitive advantage. The health AI market is massive, underserved in South Asia, and regulators aren't yet locking down the diagnostic space.",
+    ventures: [
+      { name: "Medical AI Assistant", desc: "AI tool for rural doctors to assist diagnosis and triage — huge impact, grant-fundable, commercially viable.", phase: "Build", phaseColor: "#1D9E75", phaseBg: "#E1F5EE", phaseBorder: "#9FE1CB" },
+      { name: "Health EdTech", desc: "Teach med students AI fundamentals — bridge the gap between medical schools and the tech revolution.", phase: "Seed", phaseColor: "#3B8BD4", phaseBg: "#E6F1FB", phaseBorder: "#B5D4F4" },
+      { name: "Clinical Data Tools", desc: "ML tools for hospital record analysis, patient risk scoring, or drug interaction checking.", phase: "Scale", phaseColor: "#BA7517", phaseBg: "#FAEEDA", phaseBorder: "#FAC775" },
+      { name: "Mental Health AI", desc: "Conversational AI support tools tailored for South Asian cultural context — deeply underserved.", phase: "Build", phaseColor: "#1D9E75", phaseBg: "#E1F5EE", phaseBorder: "#9FE1CB" },
+    ]
+  },
+  {
+    id: "philosophy",
+    color: "#993556",
+    bg: "#FBEAF0",
+    label: "Philosophy & Ideas",
+    tagline: "Thinking is a product",
+    phase: "seed",
+    phaseColor: "#3B8BD4",
+    phaseBg: "#E6F1FB",
+    phaseBorder: "#B5D4F4",
+    moats: ["First-principles framing", "Cross-domain synthesis", "Authentic intellectual voice"],
+    desc: "Your philosophical orientation — first-principles thinking, long-term systems view, curiosity across domains — is a differentiator in a world of shallow operators. This pillar monetises your mind: writing, teaching, and community-building around ideas.",
+    ventures: [
+      { name: "Builder's Philosophy Blog", desc: "Essay platform exploring AI, consciousness, ethics and systems thinking. Builds credibility and audience.", phase: "Seed", phaseColor: "#3B8BD4", phaseBg: "#E6F1FB", phaseBorder: "#B5D4F4" },
+      { name: "First Principles Course", desc: "Paid cohort: teach ambitious young Pakistanis how to think, break down problems, and build.", phase: "Build", phaseColor: "#1D9E75", phaseBg: "#E1F5EE", phaseBorder: "#9FE1CB" },
+      { name: "Ideas Podcast", desc: "Interview-style or solo podcast covering philosophy, AI, and big-picture thinking in plain language.", phase: "Seed", phaseColor: "#3B8BD4", phaseBg: "#E6F1FB", phaseBorder: "#B5D4F4" },
+      { name: "Intellectual Community", desc: "Membership community for builders and thinkers in Pakistan — monthly events, peer accountability.", phase: "Build", phaseColor: "#1D9E75", phaseBg: "#E1F5EE", phaseBorder: "#9FE1CB" },
+    ]
+  },
+  {
+    id: "football",
+    color: "#3B6D11",
+    bg: "#EAF3DE",
+    label: "Football & Sports",
+    tagline: "The world's sport meets AI",
+    phase: "build",
+    phaseColor: "#1D9E75",
+    phaseBg: "#E1F5EE",
+    phaseBorder: "#9FE1CB",
+    moats: ["Domain love = better product", "Underserved in South Asia", "AI tools for sport are booming"],
+    desc: "Sports tech is one of the fastest-growing intersections with AI. Your genuine love of football is a product advantage — you'll build tools you'd actually use, and you'll understand what players, coaches, and fans actually need. Pakistan's football ecosystem is early-stage and hungry for infrastructure.",
+    ventures: [
+      { name: "Football Analytics App", desc: "AI-powered match analysis, player performance tracking for amateur and semi-pro Pakistani clubs.", phase: "Build", phaseColor: "#1D9E75", phaseBg: "#E1F5EE", phaseBorder: "#9FE1CB" },
+      { name: "AI Coaching Assistant", desc: "Chatbot that helps youth coaches design training sessions and analyse video clips.", phase: "Seed", phaseColor: "#3B8BD4", phaseBg: "#E6F1FB", phaseBorder: "#B5D4F4" },
+      { name: "Football Content Channel", desc: "Your Professor YouTube gaming channel → expand to real football tactics, AI predictions, commentary.", phase: "Seed", phaseColor: "#3B8BD4", phaseBg: "#E6F1FB", phaseBorder: "#B5D4F4" },
+      { name: "Scouting Data Platform", desc: "Talent identification tool for emerging South Asian players — connect scouts with grassroots athletes.", phase: "Scale", phaseColor: "#BA7517", phaseBg: "#FAEEDA", phaseBorder: "#FAC775" },
+    ]
+  },
+];
+
+function renderPillars() {
+  const container = document.getElementById('pillars');
+  container.innerHTML = pillars.map((p, i) => `
+    <div class="pillar-card" id="card-${p.id}" onclick="selectPillar('${p.id}')">
+      <div class="p-title">
+        <span class="dot" style="background:${p.color}"></span>${p.label}
+      </div>
+      <div class="p-tagline">${p.tagline}</div>
+      <div class="p-tag" style="color:${p.phaseColor};background:${p.phaseBg};border-color:${p.phaseBorder}">
+        ${p.phase.charAt(0).toUpperCase() + p.phase.slice(1)} phase
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectPillar(id) {
+  document.querySelectorAll('.pillar-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('card-' + id).classList.add('active');
+
+  const p = pillars.find(x => x.id === id);
+  const panel = document.getElementById('detail-panel');
+
+  panel.innerHTML = `
+    <div class="d-label">${p.label}</div>
+    <div class="d-title" style="color:${p.color}">${p.tagline}</div>
+    <div class="d-desc">${p.desc}</div>
+
+    <div class="d-label" style="margin-bottom:8px">Your moat</div>
+    <div class="moat-row" style="margin-bottom:16px">
+      ${p.moats.map(m => `<span class="moat-pill">${m}</span>`).join('')}
+    </div>
+
+    <div class="d-label" style="margin-bottom:8px">Ventures to build</div>
+    <div class="ventures-grid">
+      ${p.ventures.map(v => `
+        <div class="venture-item">
+          <div class="v-name">${v.name}</div>
+          <div class="v-desc">${v.desc}</div>
+          <div class="v-phase" style="color:${v.phaseColor};background:${v.phaseBg};border-color:${v.phaseBorder}">${v.phase}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <button class="action-btn" onclick="sendPrompt('Give me a 90-day action plan to start the ${p.label} pillar of my business ecosystem')">
+      90-day plan for this pillar ↗
+    </button>
+  `;
+
+  panel.classList.add('visible');
+}
+
+renderPillars();
+</script>
